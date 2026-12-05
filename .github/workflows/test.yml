@@ -1,6 +1,8 @@
 name: "actions tab"
 
 on:
+  pull_request:
+
   workflow_dispatch:
 
 jobs:

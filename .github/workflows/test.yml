@@ -1,0 +1,11 @@
+name: "actions tab"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: "actions/checkout@v3"
+      - uses: ./

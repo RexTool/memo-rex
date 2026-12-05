@@ -1,0 +1,7 @@
+name: "Memo Rex"
+description: "A GitHub action to give PR documentation."
+author: "Preet Patel"
+
+runs:
+  using: "node24"
+  main: "src/main.ts"

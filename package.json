@@ -1,14 +1,14 @@
 {
   "name": "memrex",
   "version": "1.0.0",
-  "main": "./dist/main.js",
+  "main": "./dist/index.js",
   "type": "module",
   "description": "Github Action Documentation for Code",
   "keywords": [
     "app",
     "github"
   ],
-  "author": "Preet Patel",
+  "author": "Rex Tool Team",
   "license": "MIT",
   "scripts": {
     "dev": "tsx watch src/main.ts",

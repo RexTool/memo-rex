@@ -1,7 +1,12 @@
-name: "Memo Rex"
-description: "A GitHub action to give PR documentation."
-author: "Preet Patel"
+name: "MemoRex"
+description: "A GitHub action to create AI Generated Documentation"
+author: "RexTool"
+
+inputs:
+  github-token:
+    description: "Github Secret Token"
+    required: true
 
 runs:
   using: "node24"
-  main: "src/main.ts"
+  main: "dist/index.js"

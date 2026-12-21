@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Ayush", email = "ayushpandya628@gmail.com" }
+    { name = "RexTool" }
 ]
 requires-python = ">=3.14"
 dependencies = [
@@ -13,8 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-ai-service = "ai_service.main:main"
+ai-service = "main:main"
 
 [build-system]
-requires = ["uv_build>=0.13.9,<0.14.0"]
-build-backend = "uv_build"
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["api_gateway", "main"]

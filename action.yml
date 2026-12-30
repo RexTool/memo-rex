@@ -1,0 +1,25 @@
+name: 'MemoRex'
+
+description: 'Automated repository documentation and development history tracking'
+
+author: 'RexTool'
+
+branding:
+  icon: book-open
+  color: blue
+
+
+inputs:
+  github-token:
+    description: 'The GitHub authentication token'
+    required: true
+
+  generate-on-merge:
+    description: 'Automatically generate documentation when a pull request is merged'
+    required: false
+    default: 'true'
+
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

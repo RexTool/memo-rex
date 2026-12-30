@@ -48,3 +48,25 @@ export async function getCommitDetails(
     })),
   };
 }
+
+export async function getPullRequestCommits(
+  github: Octokit,
+  owner: string,
+  repo: string,
+  pullNumber: number,
+): Promise<Commit[]> {
+  const commits = await github.paginate(github.rest.pulls.listCommits, {
+    owner,
+    repo,
+    pull_number: pullNumber,
+    per_page: 100,
+  });
+
+  const results: Commit[] = [];
+
+  for (const commit of commits) {
+    results.push(await getCommitDetails(github, owner, repo, commit.sha));
+  }
+
+  return results;
+}

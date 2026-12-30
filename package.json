@@ -11,7 +11,7 @@
   "author": "Rex Tool Team",
   "license": "MIT",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch src/index.ts",
     "start": "node .",
     "build": "npm run clean && tsc",
     "clean": "node scripts/clean.mjs",

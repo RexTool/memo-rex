@@ -24,6 +24,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
+    "@octokit/rest": "^22.0.1",
     "dotenv": "^18.0.10"
   },
   "devDependencies": {

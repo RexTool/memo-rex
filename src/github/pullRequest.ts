@@ -16,7 +16,7 @@ export async function getPullRequest(
   return {
     id: response.data.id,
     repository_id: response.data.base.repo.id,
-    repository_name: response.data.base.repo.name,
+    repository_name: response.data.base.repo.full_name,
     number: response.data.number,
     title: response.data.title,
     description: response.data.body,

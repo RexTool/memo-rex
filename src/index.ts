@@ -5,7 +5,7 @@ import { getPullRequest } from "./github/pullRequest.js";
 async function main() {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
-    throw new Error("Missing GitHub token");
+    throw new Error("Missing GitHub Token");
   }
   const github = createGitHubClient(token);
 

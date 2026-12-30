@@ -1,5 +1,5 @@
+# Used to get data from the main db
 import datetime
-
 import pydantic
 from fastapi import FastAPI  # pyright: ignore[reportMissingImports]
 

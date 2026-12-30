@@ -12,6 +12,14 @@ make check      # Run the project's checks
 make build      # Compile TypeScript and package the Python service
 ```
 
+## Components:
+
+- github: retrives information from github
+- worker: sends information to the cloudflare api
+- types: defines the structure of the collected data
+- events: decide what to do when an event occurs
+- index.ts entry point coordinating the program
+
 ## Tools & Versions
 
 | Tool              | Version | Purpose                           |

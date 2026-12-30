@@ -7,7 +7,6 @@ export async function getPullRequest(
   repo: string,
   pull_number: number,
 ): Promise<PullRequest> {
-
   const response = await github.rest.pulls.get({
     owner,
     repo,

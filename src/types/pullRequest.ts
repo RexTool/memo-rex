@@ -5,7 +5,7 @@ export interface PullRequest {
   number: number;
   title: string;
   description: string | null;
-  author: string;
+  author: string | null;
   state: string;
   merged: boolean;
 

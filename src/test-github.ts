@@ -1,8 +1,28 @@
 import process from "node:process";
 
+const REPOSITORY = {
+  owner: "RexTool",
+  repo: "memo-rex",
+};
+
+const PAGE_SIZE = 5;
+
+// Display retrieved information
+function printSection(title: string, results: string[]) {
+  console.log(`\n--- ${title} ---`);
+
+  if (results.length === 0) {
+    console.log("No results found in this sample.");
+    return;
+  }
+
+  results.forEach((result) => console.log(result));
+}
+
 async function testGitHub() {
   const { getOctokit } = await import("@actions/github");
 
+  // Authentication
   const token = process.env.GITHUB_TOKEN;
 
   if (!token) {
@@ -11,153 +31,120 @@ async function testGitHub() {
 
   const octokit = getOctokit(token);
 
-  const owner = "RexTool";
-  const repo = "memo-rex";
+  const options = {
+    ...REPOSITORY,
+    per_page: PAGE_SIZE,
+  };
 
   // Repository information
-  const { data } = await octokit.rest.repos.get({
-    owner,
-    repo
-  });
+  const { data: repository } = await octokit.rest.repos.get(REPOSITORY);
 
-  console.log("\n--- Repository Information ---");
-  console.log(data.name, data.owner.login, data.default_branch);
+  printSection("Repository Information", [
+    `Repository: ${repository.name}`,
+    `Owner: ${repository.owner.login}`,
+    `Default Branch: ${repository.default_branch}`,
+  ]);
 
   // Pull requests
   const { data: pullRequests } = await octokit.rest.pulls.list({
-    owner,
-    repo,
+    ...options,
     state: "all",
-    per_page: 5
   });
 
-  console.log("\n--- Pull Requests ---");
-
-  for (const pr of pullRequests) {
-    console.log(pr.number, pr.title, pr.state);
-  }
+  printSection(
+    "Pull Requests",
+    pullRequests.map((pr) => `#${pr.number} | ${pr.title} | ${pr.state}`),
+  );
 
   const selectedPR = pullRequests[0];
 
   if (selectedPR) {
+    const prOptions = {
+      ...options,
+      pull_number: selectedPR.number,
+    };
 
     // Commits
-    const { data: commits } = await octokit.rest.pulls.listCommits({
-      owner,
-      repo,
-      pull_number: selectedPR.number,
-      per_page: 5
-    });
+    const { data: commits } = await octokit.rest.pulls.listCommits(prOptions);
 
-    console.log("\n--- Commits ---");
-
-    for (const commit of commits) {
-      console.log(commit.sha, commit.commit.message);
-    }
+    printSection(
+      "Commits",
+      commits.map((commit) => `${commit.sha} | ${commit.commit.message}`),
+    );
 
     // Changed files
-    const { data: files } = await octokit.rest.pulls.listFiles({
-      owner,
-      repo,
-      pull_number: selectedPR.number,
-      per_page: 5
-    });
+    const { data: files } = await octokit.rest.pulls.listFiles(prOptions);
 
-    console.log("\n--- Changed Files ---");
+    printSection(
+      "Changed Files",
+      files.map(
+        (file) => `${file.filename} | ${file.status} | +${file.additions} -${file.deletions}`,
+      ),
+    );
 
-    for (const file of files) {
-      console.log(file.filename, file.status);
-      console.log("Additions:", file.additions);
-      console.log("Deletions:", file.deletions);
-    }
-
-    // PR conversation comments
+    // Pull request comments
     const { data: prComments } = await octokit.rest.issues.listComments({
-      owner,
-      repo,
+      ...options,
       issue_number: selectedPR.number,
-      per_page: 5
     });
 
-    console.log("\n--- PR Comments ---");
-
-    for (const comment of prComments) {
-      console.log("Author:", comment.user?.login);
-      console.log("Comment:", comment.body);
-    }
+    printSection(
+      "PR Comments",
+      prComments.map((comment) => `${comment.user?.login}: ${comment.body}`),
+    );
 
     // Pull request reviews
-    const { data: reviews } = await octokit.rest.pulls.listReviews({
-      owner,
-      repo,
-      pull_number: selectedPR.number,
-      per_page: 5
-    });
+    const { data: reviews } = await octokit.rest.pulls.listReviews(prOptions);
 
-    console.log("\n--- PR Reviews ---");
-
-    for (const review of reviews) {
-      console.log("Reviewer:", review.user?.login);
-      console.log("State:", review.state);
-      console.log("Review:", review.body);
-    }
+    printSection(
+      "PR Reviews",
+      reviews.map((review) => `${review.user?.login} | ${review.state} | ${review.body ?? ""}`),
+    );
 
     // Code review comments
-    const { data: reviewComments } =
-      await octokit.rest.pulls.listReviewComments({
-        owner,
-        repo,
-        pull_number: selectedPR.number,
-        per_page: 5
-      });
+    const { data: reviewComments } = await octokit.rest.pulls.listReviewComments(prOptions);
 
-    console.log("\n--- Code Review Comments ---");
-
-    for (const comment of reviewComments) {
-      console.log("File:", comment.path);
-      console.log("Author:", comment.user?.login);
-      console.log("Comment:", comment.body);
-    }
+    printSection(
+      "Code Review Comments",
+      reviewComments.map((comment) => `${comment.path} | ${comment.user?.login}: ${comment.body}`),
+    );
   }
 
   // Repository issues
   const { data: issueResults } = await octokit.rest.issues.listForRepo({
-    owner,
-    repo,
+    ...options,
     state: "all",
-    per_page: 10
+    per_page: 10,
   });
 
   const issues = issueResults.filter((issue) => !issue.pull_request);
 
-  console.log("\n--- Issues ---");
-
-  for (const issue of issues) {
-    console.log(issue.number, issue.title, issue.state);
-  }
+  printSection(
+    "Issues",
+    issues.map((issue) => `#${issue.number} | ${issue.title} | ${issue.state}`),
+  );
 
   const selectedIssue = issues[0];
 
   if (selectedIssue) {
-
-    // Issue comments
     const { data: issueComments } = await octokit.rest.issues.listComments({
-      owner,
-      repo,
+      ...options,
       issue_number: selectedIssue.number,
-      per_page: 5
     });
 
-    console.log("\n--- Issue Comments ---");
-
-    for (const comment of issueComments) {
-      console.log("Author:", comment.user?.login);
-      console.log("Comment:", comment.body);
-    }
+    printSection(
+      "Issue Comments",
+      issueComments.map((comment) => `${comment.user?.login}: ${comment.body}`),
+    );
   }
 }
 
-testGitHub().catch((error) => {
-  console.error("GitHub connection error:", error.message);
+// Execute and handle errors
+testGitHub().catch((error: unknown) => {
+  console.error(
+    "GitHub connection error:",
+    error instanceof Error ? error.message : "Unknown error",
+  );
+
   process.exitCode = 1;
 });
